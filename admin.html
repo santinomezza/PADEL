@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin · Pádel Club</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+  <link rel="stylesheet" type="text/css" href="https://npmcdn.com/flatpickr/dist/themes/dark.css">
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+
+  <!-- ═══ LOGIN SCREEN ════════════════════════════════════════════ -->
+  <div id="loginScreen" class="login-screen">
+    <div class="login-bg"></div>
+    <div class="login-particles" id="loginParticles"></div>
+
+    <div class="login-card">
+      <div class="login-logo">
+        <img src="logo.png" alt="Pádel Club" />
+        <div class="login-brand">
+          <div class="login-brand-name">PÁDEL <span>CLUB</span></div>
+          <div class="login-brand-sub">Panel Administrativo</div>
+        </div>
+      </div>
+
+      <div class="login-badge">
+        <span class="lock-icon">🔒</span>
+        Acceso restringido — Solo administradores
+      </div>
+
+      <form id="loginForm" autocomplete="off">
+        <div class="login-field">
+          <label for="adminUser">👤 Usuario</label>
+          <input type="text" id="adminUser" placeholder="Ingresá tu usuario" autocomplete="off" />
+        </div>
+        <div class="login-field">
+          <label for="adminPass">🔑 Contraseña</label>
+          <div class="pass-wrap">
+            <input type="password" id="adminPass" placeholder="Ingresá tu contraseña" autocomplete="off" />
+            <button type="button" id="togglePass" class="pass-eye">👁️</button>
+          </div>
+        </div>
+        <div class="login-error" id="loginError">❌ Credenciales incorrectas. Intentá de nuevo.</div>
+        <button type="submit" class="login-btn">
+          <span>Ingresar al Panel</span>
+          <span>→</span>
+        </button>
+      </form>
+
+      <div class="login-back">
+        <a href="index.html">← Volver al sitio público</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ ADMIN DASHBOARD ══════════════════════════════════════════ -->
+  <div id="adminDashboard" class="admin-dashboard hidden">
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <img src="logo.png" alt="Logo" />
+        <div>
+          <div class="sb-brand">PÁDEL <span>CLUB</span></div>
+          <div class="sb-sub">Admin Panel</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="#" class="nav-item active" data-view="overview" id="navOverview">
+          <span class="nav-icon">📊</span>
+          <span>Resumen</span>
+        </a>
+        <a href="#" class="nav-item" data-view="turnos" id="navTurnos">
+          <span class="nav-icon">📅</span>
+          <span>Turnos</span>
+        </a>
+        <a href="#" class="nav-item" data-view="ganancias" id="navGanancias">
+          <span class="nav-icon">💰</span>
+          <span>Ganancias</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="admin-user-info">
+          <div class="admin-avatar">A</div>
+          <div>
+            <div class="admin-name" id="adminNameDisplay">Administrador</div>
+            <div class="admin-role">Acceso total</div>
+          </div>
+        </div>
+        <button class="logout-btn" id="logoutBtn">🚪 Cerrar sesión</button>
+      </div>
+    </aside>
+
+    <!-- Mobile topbar -->
+    <div class="mobile-topbar">
+      <button class="burger-btn" id="sidebarBurger">☰</button>
+      <span class="mobile-title">Panel Admin</span>
+      <button class="logout-btn-sm" id="logoutBtnMobile">🚪</button>
+    </div>
+
+    <!-- Main Content -->
+    <main class="admin-main">
+
+      <!-- ── VIEW: RESUMEN ──────────────────────────────────────── -->
+      <div class="view-section active" id="viewOverview">
+        <div class="page-header">
+          <div>
+            <h1>Resumen General</h1>
+            <p class="page-sub">Vista rápida del negocio · <span id="fechaHoyLabel"></span></p>
+          </div>
+          <button class="btn-add-turno" id="btnAddTurno">+ Agregar Turno</button>
+        </div>
+
+        <!-- KPI Cards -->
+        <div class="kpi-grid">
+          <div class="kpi-card cyan">
+            <div class="kpi-icon">📅</div>
+            <div class="kpi-info">
+              <div class="kpi-value" id="kpiTotalTurnos">0</div>
+              <div class="kpi-label">Turnos totales</div>
+            </div>
+          </div>
+          <div class="kpi-card yellow">
+            <div class="kpi-icon">📆</div>
+            <div class="kpi-info">
+              <div class="kpi-value" id="kpiTurnosHoy">0</div>
+              <div class="kpi-label">Turnos hoy</div>
+            </div>
+          </div>
+          <div class="kpi-card green">
+            <div class="kpi-icon">💰</div>
+            <div class="kpi-info">
+              <div class="kpi-value" id="kpiGananciaTotal">$0</div>
+              <div class="kpi-label">Ganancia total</div>
+            </div>
+          </div>
+          <div class="kpi-card purple">
+            <div class="kpi-icon">📈</div>
+            <div class="kpi-info">
+              <div class="kpi-value" id="kpiGananciaHoy">$0</div>
+              <div class="kpi-label">Ganancia hoy</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Próximos turnos de hoy -->
+        <div class="section-card">
+          <div class="section-card-header">
+            <h2>📅 Turnos de Hoy</h2>
+            <span class="badge-hoy" id="badgeTurnosHoy">0 turnos</span>
+          </div>
+          <div id="turnosHoyList" class="turnos-list">
+            <div class="empty-state">
+              <div class="empty-icon">🎾</div>
+              <p>No hay turnos registrados para hoy.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Desglose por cancha -->
+        <div class="section-card">
+          <div class="section-card-header">
+            <h2>🏟️ Ganancias por Cancha</h2>
+          </div>
+          <div id="gananciasCancha" class="cancha-stats-grid"></div>
+        </div>
+      </div>
+
+      <!-- ── VIEW: TURNOS ───────────────────────────────────────── -->
+      <div class="view-section" id="viewTurnos">
+        <div class="page-header">
+          <div>
+            <h1>Gestión de Turnos</h1>
+            <p class="page-sub">Filtrá y administrá todos los turnos registrados</p>
+          </div>
+          <button class="btn-add-turno" id="btnAddTurno2">+ Agregar Turno</button>
+        </div>
+
+        <!-- Filtros -->
+        <div class="filters-bar">
+          <div class="filter-group">
+            <label>📅 Desde</label>
+            <input type="date" id="filterDesde" />
+          </div>
+          <div class="filter-group">
+            <label>📅 Hasta</label>
+            <input type="date" id="filterHasta" />
+          </div>
+          <div class="filter-group">
+            <label>🏟️ Cancha</label>
+            <select id="filterCancha">
+              <option value="">Todas las canchas</option>
+              <option value="Cubierta">Cubierta</option>
+              <option value="Premium">Premium</option>
+              <option value="Descubierta">Descubierta</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label>🕐 Horario</label>
+            <select id="filterHorario">
+              <option value="">Todos los horarios</option>
+              <option>08:00</option><option>09:00</option><option>10:00</option>
+              <option>11:00</option><option>12:00</option><option>13:00</option>
+              <option>14:00</option><option>15:00</option><option>16:00</option>
+              <option>17:00</option><option>18:00</option><option>19:00</option>
+              <option>20:00</option><option>21:00</option><option>22:00</option>
+              <option>23:00</option>
+            </select>
+          </div>
+          <button class="btn-filter" id="btnFilter">🔍 Filtrar</button>
+          <button class="btn-clear" id="btnClear">✕ Limpiar</button>
+        </div>
+
+        <!-- Resultado de filtros -->
+        <div class="filter-result" id="filterResult"></div>
+
+        <!-- Tabla de turnos -->
+        <div class="section-card">
+          <div class="table-wrap">
+            <table class="turnos-table" id="turnosTable">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Cliente</th>
+                  <th>Teléfono</th>
+                  <th>Cancha</th>
+                  <th>Fecha</th>
+                  <th>Hora</th>
+                  <th>Duración</th>
+                  <th>Total</th>
+                  <th>Seña</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="turnosBody"></tbody>
+            </table>
+            <div class="empty-state" id="turnosEmpty">
+              <div class="empty-icon">📋</div>
+              <p>No hay turnos que coincidan con los filtros.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── VIEW: GANANCIAS ────────────────────────────────────── -->
+      <div class="view-section" id="viewGanancias">
+        <div class="page-header">
+          <div>
+            <h1>Reporte de Ganancias</h1>
+            <p class="page-sub">Análisis detallado de ingresos por período</p>
+          </div>
+        </div>
+
+        <!-- Selector de período -->
+        <div class="period-tabs">
+          <button class="period-tab active" data-period="semana">Esta semana</button>
+          <button class="period-tab" data-period="mes">Este mes</button>
+          <button class="period-tab" data-period="total">Total histórico</button>
+        </div>
+
+        <!-- KPIs de ganancias -->
+        <div class="kpi-grid">
+          <div class="kpi-card green">
+            <div class="kpi-icon">💵</div>
+            <div class="kpi-info">
+              <div class="kpi-value" id="gKpiTotal">$0</div>
+              <div class="kpi-label">Ingresos del período</div>
+            </div>
+          </div>
+          <div class="kpi-card cyan">
+            <div class="kpi-icon">📊</div>
+            <div class="kpi-info">
+              <div class="kpi-value" id="gKpiTurnos">0</div>
+              <div class="kpi-label">Turnos en el período</div>
+            </div>
+          </div>
+          <div class="kpi-card yellow">
+            <div class="kpi-icon">📈</div>
+            <div class="kpi-info">
+              <div class="kpi-value" id="gKpiPromedio">$0</div>
+              <div class="kpi-label">Ticket promedio</div>
+            </div>
+          </div>
+          <div class="kpi-card purple">
+            <div class="kpi-icon">💳</div>
+            <div class="kpi-info">
+              <div class="kpi-value" id="gKpiSenas">$0</div>
+              <div class="kpi-label">Señas requeridas</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Desglose por cancha -->
+        <div class="section-card">
+          <div class="section-card-header">
+            <h2>🏟️ Desglose por Cancha</h2>
+          </div>
+          <div id="gCanchaDesglose" class="cancha-desglose"></div>
+        </div>
+
+        <!-- Tabla de ingresos diarios -->
+        <div class="section-card">
+          <div class="section-card-header">
+            <h2>📆 Ingresos por Día</h2>
+          </div>
+          <div class="table-wrap">
+            <table class="turnos-table" id="ingresosDiariosTable">
+              <thead>
+                <tr>
+                  <th>Fecha</th>
+                  <th>Turnos</th>
+                  <th>Ingresos</th>
+                  <th>Más popular</th>
+                </tr>
+              </thead>
+              <tbody id="ingresosDiariosBody"></tbody>
+            </table>
+            <div class="empty-state" id="ingresosEmpty" style="display:none">
+              <div class="empty-icon">📈</div>
+              <p>Sin datos para el período seleccionado.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ═══ MODAL: AGREGAR / EDITAR TURNO ═══════════════════════════ -->
+  <div class="modal-overlay" id="turnoModal">
+    <div class="modal-box large">
+      <div class="modal-header">
+        <h2 id="modalTitle">➕ Nuevo Turno</h2>
+        <button class="modal-x" id="modalClose">✕</button>
+      </div>
+      <form id="turnoForm" class="turno-form">
+        <input type="hidden" id="turnoId" />
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label>👤 Nombre del cliente</label>
+            <input type="text" id="tNombre" placeholder="Ej: Juan Pérez" required />
+          </div>
+          <div class="form-group">
+            <label>📱 Teléfono / WhatsApp</label>
+            <input type="tel" id="tTelefono" placeholder="Ej: 351 123 4567" required />
+          </div>
+          <div class="form-group">
+            <label>🏟️ Cancha</label>
+            <select id="tCancha" required>
+              <option value="">Seleccioná...</option>
+              <option value="Cancha Cubierta – $9.000/hora">Cubierta — $9.000/h</option>
+              <option value="Cancha Premium – $13.000/hora">Premium — $13.000/h</option>
+              <option value="Cancha Descubierta – $7.000/hora">Descubierta — $7.000/h</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>⏱️ Duración</label>
+            <select id="tDuracion" required>
+              <option value="">Seleccioná...</option>
+              <option value="1 hora">1 hora</option>
+              <option value="1 hora y media">1 hora y media</option>
+              <option value="2 horas">2 horas</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>📅 Fecha</label>
+            <input type="date" id="tFecha" required />
+          </div>
+          <div class="form-group">
+            <label>🕐 Hora de inicio</label>
+            <select id="tHora" required>
+              <option value="">Seleccioná...</option>
+              <option>08:00</option><option>09:00</option><option>10:00</option>
+              <option>11:00</option><option>12:00</option><option>13:00</option>
+              <option>14:00</option><option>15:00</option><option>16:00</option>
+              <option>17:00</option><option>18:00</option><option>19:00</option>
+              <option>20:00</option><option>21:00</option><option>22:00</option>
+              <option>23:00</option>
+            </select>
+          </div>
+          <div class="form-group full">
+            <label>📝 Notas (opcional)</label>
+            <textarea id="tNotas" placeholder="Comentarios adicionales..."></textarea>
+          </div>
+        </div>
+        <div class="modal-price-preview" id="modalPricePreview">
+          <span>💰 Total estimado: <strong id="modalTotal">$0</strong></span>
+          <span>💳 Seña (30%): <strong id="modalSena">$0</strong></span>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" id="cancelModal">Cancelar</button>
+          <button type="submit" class="btn-save">💾 Guardar Turno</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ═══ MODAL: ELIMINAR CONFIRMACIÓN ══════════════════════════ -->
+  <div class="modal-overlay" id="deleteModal">
+    <div class="modal-box small">
+      <div class="modal-icon-del">🗑️</div>
+      <h2>¿Eliminar turno?</h2>
+      <p>Esta acción no se puede deshacer. El turno de <strong id="deleteName"></strong> será eliminado permanentemente.</p>
+      <div class="modal-actions">
+        <button class="btn-cancel" id="cancelDelete">Cancelar</button>
+        <button class="btn-delete-confirm" id="confirmDelete">Sí, eliminar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Plugins -->
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+  <script src="https://npmcdn.com/flatpickr/dist/l10n/es.js"></script>
+  
+  <!-- Lógica Administrativa -->
+  <script src="admin.js"></script>
+</body>
+</html>

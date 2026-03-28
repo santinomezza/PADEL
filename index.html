@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pádel Club | Canchas de Pádel en Córdoba, Argentina</title>
+  <meta name="description" content="Pádel Club: las mejores canchas de pádel de Córdoba. Reservá tu turno online y recibí la confirmación por WhatsApp al instante." />
+  <meta property="og:title"       content="Pádel Club – Córdoba, Argentina" />
+  <meta property="og:description" content="Canchas de pádel premium en Córdoba. Reservá online y jugá como un pro." />
+  <meta property="og:type"        content="website" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+  <link rel="stylesheet" type="text/css" href="https://npmcdn.com/flatpickr/dist/themes/dark.css">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ═══ NAVBAR ════════════════════════════════════════════════ -->
+  <nav id="navbar">
+    <div class="container nav-inner">
+      <a href="#hero" class="nav-logo">
+        <img src="logo.png" alt="Pádel Club" />
+        <div>
+          <div class="nav-logo-text">PÁDEL <span>CLUB</span></div>
+          <div class="nav-logo-sub">Canchas Premium · Córdoba</div>
+        </div>
+      </a>
+      <ul class="nav-links">
+        <li><a href="#nosotros">Nosotros</a></li>
+        <li><a href="#canchas">Canchas</a></li>
+        <li><a href="#galeria">Galería</a></li>
+        <li><a href="#contacto">Contacto</a></li>
+        <li><a href="#" id="btnUserLogin" class="nav-login">Iniciar Sesión</a></li>
+        <li><a href="#turnos" class="nav-cta">Reservar Turno</a></li>
+      </ul>
+      <button class="nav-burger" id="navBurger" aria-label="Menú">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile nav -->
+  <div class="nav-mobile" id="navMobile">
+    <button class="nav-mobile-close" id="navMobileClose">✕</button>
+    <a href="#nosotros" class="nav-mobile-link">Nosotros</a>
+    <a href="#canchas"  class="nav-mobile-link">Canchas</a>
+    <a href="#galeria"  class="nav-mobile-link">Galería</a>
+    <a href="#contacto" class="nav-mobile-link">Contacto</a>
+    <a href="#"         class="nav-mobile-link" id="btnUserLoginMob" style="font-size: 1.8rem; color: var(--text-muted)">Iniciar Sesión</a>
+    <a href="#turnos"   class="nav-mobile-link" style="color:var(--cyan)">🎾 Reservar Turno</a>
+  </div>
+
+  <!-- ═══ HERO ══════════════════════════════════════════════════ -->
+  <section id="hero">
+    <div class="hero-bg" id="heroBg"></div>
+    <div class="hero-overlay"></div>
+    <div class="hero-grid"></div>
+    <div class="hero-corner"></div>
+    <div class="hero-corner-bl"></div>
+    <div class="hero-particles" id="heroParticles"></div>
+
+    <div class="hero-content container">
+      <div class="hero-badge">
+        <span class="live-dot"></span>
+        Córdoba, Argentina &nbsp;·&nbsp; Canchas disponibles hoy
+      </div>
+      <h1 class="hero-title">
+        EL PÁDEL<br/>
+        <span class="highlight">DE OTRO</span>
+        <span class="accent">NIVEL</span>
+      </h1>
+      <p class="hero-sub">
+        Canchas de pádel de última generación con cristal de alta resistencia,
+        césped sintético y iluminación LED. Reservá en seconds y recibí tu
+        confirmación por WhatsApp.
+      </p>
+      <div class="hero-actions">
+        <a href="#turnos" class="btn-primary">
+          <span>🎾</span> Reservar Turno
+        </a>
+        <a href="#canchas" class="btn-secondary">
+          <span>🏟️</span> Ver Canchas
+        </a>
+      </div>
+    </div>
+
+    <div class="hero-stats">
+      <div class="container">
+        <div class="stat-item">
+          <div class="stat-num">4</div>
+          <div class="stat-label">Canchas</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">5+</div>
+          <div class="stat-label">Años jugando</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">24/7</div>
+          <div class="stat-label">Disponible</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">★ 4.9</div>
+          <div class="stat-label">Rating</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ NOSOTROS ══════════════════════════════════════════════ -->
+  <section id="nosotros">
+    <div class="container nosotros-grid">
+
+      <div class="nosotros-img-wrap reveal-left">
+        <img src="padel_detalle.png" alt="Cancha de pádel premium" />
+        <div class="nosotros-img-badge">
+          <div class="big">+1000</div>
+          <div class="small">PARTIDOS JUGADOS</div>
+        </div>
+      </div>
+
+      <div class="nosotros-text reveal-right">
+        <span class="section-tag">🎾 Sobre Nosotros</span>
+        <h2 class="section-title">Tu club de <span>pádel</span> en Cba</h2>
+        <p class="section-sub">
+          Somos el complejo de pádel referente de Córdoba.
+          Canchas con cristal panorámico, iluminación LED profesional y todo el confort
+          que necesitás para jugar al máximo nivel.
+        </p>
+        <div class="feature-list">
+          <div class="feature-item">
+            <div class="feature-icon">🔷</div>
+            <div class="feature-info">
+              <h4>Cristal Panorámico Premium</h4>
+              <p>Paredes de vidrio templado de 10 mm para una visión y rebote perfectos</p>
+            </div>
+          </div>
+          <div class="feature-item">
+            <div class="feature-icon">💡</div>
+            <div class="feature-info">
+              <h4>Iluminación LED Profesional</h4>
+              <p>Jugá de noche con visibilidad total, sin sombras ni puntos ciegos</p>
+            </div>
+          </div>
+          <div class="feature-item">
+            <div class="feature-icon">🏋️</div>
+            <div class="feature-info">
+              <h4>Vestuarios & Zona de Descanso</h4>
+              <p>Duchas con agua caliente, casilleros y área de relax post-partido</p>
+            </div>
+          </div>
+          <div class="feature-item">
+            <div class="feature-icon">🎾</div>
+            <div class="feature-info">
+              <h4>Alquiler de Paletas y Pelotas</h4>
+              <p>¿Se te olvidó el equipo? Tenemos paletas y pelotas disponibles en el mostrador</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ CANCHAS ═══════════════════════════════════════════════ -->
+  <section id="canchas">
+    <div class="container">
+      <div class="canchas-header reveal">
+        <span class="section-tag">🏟️ Nuestras Canchas</span>
+        <h2 class="section-title">Canchas para <span>todos</span> los niveles</h2>
+        <p class="section-sub">Cuatro canchas disponibles mañana, tarde y noche, de lunes a domingo. ¡No hay excusa para no jugar!</p>
+      </div>
+
+      <div class="canchas-grid">
+
+        <!-- Cancha Cubierta -->
+        <div class="cancha-card reveal delay-1">
+          <div class="cancha-img">
+            <img src="hero_padel.png" alt="Cancha Cubierta Pádel" />
+            <span class="cancha-badge">Más reservada</span>
+          </div>
+          <div class="cancha-body">
+            <h3>CANCHA CUBIERTA</h3>
+            <p>Jugá sin importar el clima. Bajo techo con las mejores condiciones de iluminación y temperatura.</p>
+            <div class="cancha-specs">
+              <span class="spec">👥 2 vs 2</span>
+              <span class="spec">📐 20×10 m</span>
+              <span class="spec">🔷 Cristal 10mm</span>
+              <span class="spec">🏠 Techada</span>
+            </div>
+            <div class="cancha-divider"></div>
+            <div class="cancha-price">
+              <span class="price-amount">$9.000</span>
+              <span class="price-period">/ hora</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cancha Premium -->
+        <div class="cancha-card reveal delay-2">
+          <div class="cancha-img">
+            <img src="padel_detalle.png" alt="Cancha Premium Pádel" />
+            <span class="cancha-badge yellow">⚡ Premium</span>
+          </div>
+          <div class="cancha-body">
+            <h3>CANCHA PREMIUM</h3>
+            <p>Nuestra cancha insignia con cristal panorámico 360° y césped de máxima calidad. La experiencia completa.</p>
+            <div class="cancha-specs">
+              <span class="spec">👥 2 vs 2</span>
+              <span class="spec">📐 20×10 m</span>
+              <span class="spec">🔷 Cristal 360°</span>
+              <span class="spec">💡 LED Pro</span>
+            </div>
+            <div class="cancha-divider"></div>
+            <div class="cancha-price">
+              <span class="price-amount">$13.000</span>
+              <span class="price-period">/ hora</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cancha al Aire Libre -->
+        <div class="cancha-card reveal delay-3">
+          <div class="cancha-img">
+            <img src="hero_padel.png" alt="Cancha al Aire Libre Pádel" />
+            <span class="cancha-badge dark">☀️ Descubierta</span>
+          </div>
+          <div class="cancha-body">
+            <h3>CANCHA DESCUBIERTA</h3>
+            <p>Disfrutá del aire libre con toda nuestra infraestructura. Perfecta para días soleados de Córdoba.</p>
+            <div class="cancha-specs">
+              <span class="spec">👥 2 vs 2</span>
+              <span class="spec">📐 20×10 m</span>
+              <span class="spec">🔷 Cristal 10mm</span>
+              <span class="spec">☀️ Descubierta</span>
+            </div>
+            <div class="cancha-divider"></div>
+            <div class="cancha-price">
+              <span class="price-amount">$7.000</span>
+              <span class="price-period">/ hora</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ TURNOS / RESERVAS ═════════════════════════════════════ -->
+  <section id="turnos">
+    <div class="container">
+      <div class="turnos-header reveal">
+        <span class="section-tag">📅 Reservas Online</span>
+        <h2 class="section-title">Agendá tu <span>turno</span></h2>
+        <p class="section-sub">Completá el formulario y accedé a WhatsApp con todos los detalles de tu reserva listos para enviar.</p>
+      </div>
+
+      <div class="booking-card reveal">
+        <form id="bookingForm" novalidate>
+          <div class="form-grid">
+
+            <div class="form-group">
+              <label for="nombre">👤 Nombre Completo</label>
+              <input type="text" id="nombre" name="nombre" placeholder="Ej: María González" required />
+            </div>
+
+            <div class="form-group">
+              <label for="telefono">📱 WhatsApp / Teléfono</label>
+              <input type="tel" id="telefono" name="telefono" placeholder="Ej: 351 123 4567" required />
+            </div>
+
+            <div class="form-group">
+              <label for="cancha">🏟️ Cancha</label>
+              <select id="cancha" name="cancha" required>
+                <option value="">Seleccioná una cancha...</option>
+                <option value="Cancha Cubierta – $9.000/hora">Cubierta — $9.000/hora</option>
+                <option value="Cancha Premium – $13.000/hora">Premium — $13.000/hora</option>
+                <option value="Cancha Descubierta – $7.000/hora">Descubierta — $7.000/hora</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="duracion">⏱️ Duración</label>
+              <select id="duracion" name="duracion" required>
+                <option value="">Seleccioná la duración...</option>
+                <option value="1 hora">1 hora</option>
+                <option value="1 hora y media">1 hora y media</option>
+                <option value="2 horas">2 horas</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="fecha">📅 Fecha</label>
+              <input type="date" id="fecha" name="fecha" required />
+            </div>
+
+            <div class="form-group">
+              <label for="hora">🕐 Hora de inicio</label>
+              <select id="hora" name="hora" required>
+                <option value="">Seleccioná un horario...</option>
+                <option>08:00</option><option>09:00</option><option>10:00</option>
+                <option>11:00</option><option>12:00</option><option>13:00</option>
+                <option>14:00</option><option>15:00</option><option>16:00</option>
+                <option>17:00</option><option>18:00</option><option>19:00</option>
+                <option>20:00</option><option>21:00</option><option>22:00</option>
+                <option>23:00</option>
+              </select>
+            </div>
+
+            <!-- Preview de precio -->
+            <div class="price-preview" id="pricePreview">
+              <span class="label">💰 Total estimado</span>
+              <span class="amount" id="totalAmount">$0</span>
+            </div>
+
+            <!-- Comentarios -->
+            <div class="form-group full">
+              <label for="notas">📝 Comentarios (opcional)</label>
+              <textarea id="notas" name="notas" placeholder="Ej: Somos 4 jugadores, ¿tienen paletas disponibles?"></textarea>
+            </div>
+
+            <!-- Aviso seña -->
+            <div class="seña-aviso" id="señaAviso" style="display:none">
+              <span class="seña-icon">💳</span>
+              <div>
+                <strong>Seña requerida: 30% del total</strong>
+                <span id="señaMonto"></span>
+                <p>Para confirmar tu turno deberás abonar una seña del 30% del valor total. Una vez enviada la reserva por WhatsApp, enviá el comprobante de pago para asegurar tu cancha.</p>
+              </div>
+            </div>
+
+            <!-- Botón WhatsApp -->
+            <button type="submit" class="btn-whatsapp">
+              <span style="font-size:1.4rem">💬</span>
+              Confirmar Turno por WhatsApp
+            </button>
+
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ GALERÍA ════════════════════════════════════════════════ -->
+  <section id="galeria">
+    <div class="container">
+      <div class="galeria-header reveal">
+        <span class="section-tag">📸 Galería</span>
+        <h2 class="section-title">Así son nuestras <span>instalaciones</span></h2>
+        <p class="section-sub">Instalaciones diseñadas para que cada partido sea una experiencia premium.</p>
+      </div>
+
+      <div class="gallery-grid reveal">
+        <div class="gallery-item">
+          <img src="hero_padel.png"   alt="Vista aérea canchas de pádel" />
+          <div class="gallery-overlay"><span>Vista General</span></div>
+        </div>
+        <div class="gallery-item">
+          <img src="padel_detalle.png" alt="Cristal pádel premium" />
+          <div class="gallery-overlay"><span>Cristal Premium</span></div>
+        </div>
+        <div class="gallery-item">
+          <img src="hero_padel.png"   alt="Iluminación LED pádel" />
+          <div class="gallery-overlay"><span>Iluminación LED</span></div>
+        </div>
+        <div class="gallery-item">
+          <img src="padel_detalle.png" alt="Cancha Premium" />
+          <div class="gallery-overlay"><span>Cancha Premium</span></div>
+        </div>
+        <div class="gallery-item">
+          <img src="hero_padel.png"   alt="Pádel nocturno Córdoba" />
+          <div class="gallery-overlay"><span>Noches de Pádel</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ CONTACTO / FOOTER ═════════════════════════════════════ -->
+  <footer id="contacto">
+    <div class="container">
+      <div class="contacto-grid">
+
+        <div class="contacto-brand reveal-left">
+          <div class="nav-logo">
+            <img src="logo.png" alt="Logo Pádel Club" style="width:52px;height:52px;border-radius:10px;object-fit:cover;border:2px solid var(--cyan);box-shadow:var(--glow-cyan);" />
+            <div>
+              <div class="nav-logo-text">PÁDEL <span>CLUB</span></div>
+              <div class="nav-logo-sub">Canchas Premium · Córdoba</div>
+            </div>
+          </div>
+          <p>Tu club de pádel en Córdoba. Instalaciones premium, atención personalizada y toda la energía del pádel argentino.</p>
+          <div class="social-links">
+            <a href="https://instagram.com/" target="_blank" class="social-link" title="Instagram">📷</a>
+            <a href="https://facebook.com/"  target="_blank" class="social-link" title="Facebook">📘</a>
+            <a href="https://wa.me/5493510000000" target="_blank" class="social-link" title="WhatsApp">💬</a>
+          </div>
+        </div>
+
+        <div class="contacto-info reveal-right">
+          <h3>¿Cómo encontrarnos?</h3>
+          <div class="info-list">
+            <div class="info-item">
+              <div class="info-icon">📍</div>
+              <div class="info-text">
+                <strong>Dirección</strong>
+                <span>Calle del Pádel 777, Córdoba, Argentina</span>
+              </div>
+            </div>
+            <div class="info-item">
+              <div class="info-icon">📞</div>
+              <div class="info-text">
+                <strong>WhatsApp / Teléfono</strong>
+                <a href="https://wa.me/5493510000000" target="_blank"><span>+54 9 351 000-0000</span></a>
+              </div>
+            </div>
+            <div class="info-item">
+              <div class="info-icon">🕐</div>
+              <div class="info-text">
+                <strong>Horario</strong>
+                <span>Lunes a Domingo · 07:00 a 24:00 hs</span>
+              </div>
+            </div>
+            <div class="info-item">
+              <div class="info-icon">✉️</div>
+              <div class="info-text">
+                <strong>Email</strong>
+                <a href="mailto:info@padelclub.com.ar"><span>info@padelclub.com.ar</span></a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="container">
+        <p>© 2026 <strong>Pádel Club</strong> — Todos los derechos reservados.</p>
+        <p>Hecho con ❤️ y <span class="made-by">🎾 pádel</span> en Córdoba, Argentina</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Botón flotante WhatsApp -->
+  <a href="https://wa.me/5493510000000" target="_blank" class="float-wa" title="Escribinos por WhatsApp">💬</a>
+
+  <!-- Modal de confirmación -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal-box">
+      <div class="modal-icon">🎾</div>
+      <h2>¡Turno Enviado!</h2>
+      <p>Te estamos redirigiendo a WhatsApp con todos los detalles de tu reserva. Nuestro equipo te confirmará en breve.</p>
+      <button class="modal-close" id="modalClose">¡Perfecto!</button>
+    </div>
+  </div>
+
+  <!-- ═══ MODAL LOGIN / PERFIL ════════════════════════════════════ -->
+  <div class="modal-overlay" id="loginOverlay">
+    <div class="modal-box" id="loginModal">
+      <div class="modal-header">
+        <h2 id="loginTitle">Bienvenido Jugador</h2>
+        <button class="modal-close" id="loginClose">✕</button>
+      </div>
+
+      <!-- Formulario Login -->
+      <form id="loginForm" class="login-form-client">
+        <div class="form-group">
+          <label for="lNombre">Nombre y Apellido</label>
+          <input type="text" id="lNombre" placeholder="Ej. Martín Pérez" />
+        </div>
+        <div class="form-group">
+          <label for="lTelefono">Teléfono (WhatsApp)</label>
+          <input type="tel" id="lTelefono" placeholder="Ej. 3510000000" />
+        </div>
+        <div class="form-group" style="margin-top: 1rem;">
+          <button type="submit" class="btn-primary" style="width: 100%; justify-content: center;">Ingresar / Registrarme</button>
+        </div>
+        <p class="login-disclaimer">Tus datos se guardarán localmente para agilizar tus próximas reservas.</p>
+      </form>
+      
+      <!-- Panel Perfil (Visible si está logueado) -->
+      <div id="profilePanel" style="display: none; padding: 1.5rem;">
+        <div style="display:flex; align-items:center; gap: 1rem; margin-bottom: 2rem;">
+          <div style="width:50px; height:50px; background:var(--cyan); color:#000; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:1.5rem; font-weight:800;" id="pAvatar">?</div>
+          <div>
+            <div id="pName" style="font-weight:700; font-size:1.2rem; color:var(--white)">Nombre</div>
+            <div id="pTel" style="color:var(--muted); font-size:0.9rem;">Telefono</div>
+          </div>
+        </div>
+        <button class="btn-secondary" id="btnLogout" style="width: 100%; justify-content:center; border-color:#ef4444; color:#ef4444;">
+          Cerrar Sesión
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Plugins -->
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+  <script src="https://npmcdn.com/flatpickr/dist/l10n/es.js"></script>
+  
+  <!-- Lógica Pública -->
+  <script src="script.js"></script>
+</body>
+</html>
