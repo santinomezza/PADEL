@@ -1,7 +1,9 @@
 /* ============================================================
    PÁDEL CLUB — admin.js
-   Panel Administrativo: Auth, CRUD Turnos, Filtros, Ganancias
+   Panel Administrativo: Auth, CRUD Turnos (Firebase), Filtros
    ============================================================ */
+
+import { db, collection, onSnapshot, addDoc, doc, updateDoc, deleteDoc } from './firebase-init.js';
 
 'use strict';
 
@@ -27,63 +29,25 @@ function calcTotal(cancha, duracion) {
 }
 function calcSena(total) { return Math.ceil(total * 0.3); }
 
-// ─── STORAGE ─────────────────────────────────────────────────
-const STORAGE_KEY    = 'padelclub_turnos';
+// ─── DATA STATE (FIREBASE) ───────────────────────────────────
 const SESSION_KEY    = 'padelclub_admin_session';
-const DEMO_LOADED_KEY = 'padelclub_demo_loaded';
+let turnosCache = []; // Caché local para renderizado rápido
 
-function loadTurnos() {
-  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
-  catch { return []; }
-}
-function saveTurnos(t) { localStorage.setItem(STORAGE_KEY, JSON.stringify(t)); }
-
-// Escuchar cambios generados en otras pestañas (EJ: Un cliente reservando en index.html)
-window.addEventListener('storage', (e) => {
-  if (e.key === STORAGE_KEY) {
-    refreshAll();
-    actualizarHorasModalAdmin();
-  }
+// Suscripción en tiempo real a Firestore
+onSnapshot(collection(db, "turnos"), (snapshot) => {
+  turnosCache = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+  refreshAll();
+  actualizarHorasModalAdmin();
 });
 
+function loadTurnos() {
+  return turnosCache;
+}
+
 // ─── DEMO DATA (se carga sólo una vez) ───────────────────────
+// Demo data removida: ahora usamos la base de datos real en la nube.
 function maybeLoadDemoData() {
-  if (localStorage.getItem(DEMO_LOADED_KEY)) return;
-  const today = new Date();
-  const fmt = (d) => {
-    const mm = String(d.getMonth()+1).padStart(2,'0');
-    const dd = String(d.getDate()).padStart(2,'0');
-    return `${d.getFullYear()}-${mm}-${dd}`;
-  };
-  const ago = (days) => {
-    const d = new Date(today); d.setDate(d.getDate() - days); return fmt(d);
-  };
-  const today_str = fmt(today);
-
-  const demos = [
-    { nombre:'Carlos Ruiz',    tel:'351 111 2233', cancha:'Cancha Cubierta – $9.000/hora',    dur:'1 hora',        fecha: today_str, hora:'09:00', notas:'' },
-    { nombre:'María Gómez',   tel:'351 555 7788', cancha:'Cancha Premium – $13.000/hora',    dur:'1 hora y media',fecha: today_str, hora:'11:00', notas:'4 jugadores' },
-    { nombre:'Tomás Perez',   tel:'351 888 4411', cancha:'Cancha Descubierta – $7.000/hora', dur:'2 horas',       fecha: today_str, hora:'18:00', notas:'' },
-    { nombre:'Lucas Fernández',tel:'351 222 9900', cancha:'Cancha Cubierta – $9.000/hora',    dur:'1 hora',        fecha: ago(1),    hora:'10:00', notas:'' },
-    { nombre:'Ana Martínez',  tel:'351 333 6655', cancha:'Cancha Premium – $13.000/hora',    dur:'2 horas',       fecha: ago(1),    hora:'20:00', notas:'Paletas necesarias' },
-    { nombre:'Diego García',  tel:'351 444 3322', cancha:'Cancha Descubierta – $7.000/hora', dur:'1 hora',        fecha: ago(2),    hora:'08:00', notas:'' },
-    { nombre:'Sofía Herrera', tel:'351 777 1100', cancha:'Cancha Cubierta – $9.000/hora',    dur:'1 hora y media',fecha: ago(3),    hora:'17:00', notas:'' },
-  ];
-
-  const turnos = demos.map((d, i) => {
-    const total = calcTotal(d.cancha, d.dur);
-    return {
-      id: Date.now() + i,
-      nombre: d.nombre, telefono: d.tel,
-      cancha: d.cancha, duracion: d.dur,
-      fecha: d.fecha, hora: d.hora,
-      notas: d.notas, total, sena: calcSena(total),
-      createdAt: new Date().toISOString(),
-    };
-  });
-
-  saveTurnos(turnos);
-  localStorage.setItem(DEMO_LOADED_KEY, '1');
+  console.log("Firebase activo. El sistema usa datos en tiempo real.");
 }
 
 // ─── LOGIN ────────────────────────────────────────────────────
@@ -548,9 +512,8 @@ function actualizarHorasModalAdmin() {
 
   if (!fecha || !cancha) return;
 
-  // Obtener turnos ocupados, ignorando el que se está editando
-  let turnos = [];
-  try { turnos = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch {}
+  // Obtener turnos ocupados de la caché sincronizada
+  const turnos = loadTurnos();
 
   const relevantes = turnos.filter(t =>
     t.fecha === fecha &&
@@ -589,7 +552,6 @@ turnoForm.addEventListener('submit', e => {
   const id    = idValue !== '' ? idValue : null;
 
   const turno = {
-    id: id || Date.now(),
     nombre: tNombre.value.trim(),
     telefono: tTelefono.value.trim(),
     cancha: tCancha.value,
@@ -597,26 +559,33 @@ turnoForm.addEventListener('submit', e => {
     fecha: tFecha.value,
     hora: tHora.value,
     notas: tNotas.value.trim(),
-    total, sena,
-    createdAt: id ? undefined : new Date().toISOString(),
+    total, sena
   };
 
-  let turnos = loadTurnos();
   if (id) {
-    const idx = turnos.findIndex(t => String(t.id) === String(id));
-    if (idx !== -1) {
-      turno.createdAt = turnos[idx].createdAt;
-      turnos[idx] = turno;
-    }
-    showToast('✅ Turno actualizado', 'success');
+    // Actualizar en Firebase
+    updateDoc(doc(db, "turnos", id), turno)
+      .then(() => {
+        showToast('✅ Turno actualizado', 'success');
+        closeModal();
+      })
+      .catch(err => {
+        console.error(err);
+        showToast('❌ Error al actualizar', 'error');
+      });
   } else {
-    turnos.push(turno);
-    showToast('✅ Turno agregado', 'success');
+    // Crear en Firebase
+    turno.createdAt = new Date().toISOString();
+    addDoc(collection(db, "turnos"), turno)
+      .then(() => {
+        showToast('✅ Turno agregado', 'success');
+        closeModal();
+      })
+      .catch(err => {
+        console.error(err);
+        showToast('❌ Error al agregar', 'error');
+      });
   }
-
-  saveTurnos(turnos);
-  refreshAll();
-  closeModal();
 });
 
 // Botones Agregar Turno
@@ -642,12 +611,15 @@ deleteModal.addEventListener('click', e => { if (e.target === deleteModal) close
 confirmDelete.addEventListener('click', () => {
   if (!pendingDeleteId) return;
 
-  let turnos = loadTurnos().filter(t => String(t.id) !== String(pendingDeleteId));
-  saveTurnos(turnos);
-  refreshAll();
-
-  closeDeleteModal();
-  showToast('🗑️ Turno eliminado', 'error');
+  deleteDoc(doc(db, "turnos", pendingDeleteId))
+    .then(() => {
+      showToast('🗑️ Turno eliminado', 'error');
+      closeDeleteModal();
+    })
+    .catch(err => {
+      console.error(err);
+      showToast('❌ Error al eliminar', 'error');
+    });
 });
 
 // ─── TOAST ───────────────────────────────────────────────────

@@ -1,21 +1,29 @@
-// Configuración de Firebase (A reemplazar por el usuario)
+// firebase-init.js
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getFirestore, collection, addDoc, getDocs, query, where, onSnapshot, doc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
 const firebaseConfig = {
-  apiKey: "TU_API_KEY",
-  authDomain: "tu-proyecto.firebaseapp.com",
-  projectId: "tu-proyecto",
-  storageBucket: "tu-proyecto.appspot.com",
-  messagingSenderId: "TUS_NUMEROS",
-  appId: "TU_APP_ID"
+  apiKey: "AIzaSyAIZRL_ntpTg6TdU3fR8LLomeHlPMYVjso",
+  authDomain: "gestion-de-turnos-padel.firebaseapp.com",
+  projectId: "gestion-de-turnos-padel",
+  storageBucket: "gestion-de-turnos-padel.firebasestorage.app",
+  messagingSenderId: "1013505935877",
+  appId: "1:1013505935877:web:c15c5efee7a74372136a6c"
 };
 
-// Flag para saltar llamadas si las credenciales son de prueba
-window.useFirebase = firebaseConfig.apiKey !== "TU_API_KEY";
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
 
-// Inicializar Firebase
-if (window.useFirebase && !firebase.apps.length) {
-  firebase.initializeApp(firebaseConfig);
-  window.db = firebase.firestore();
-} else {
-  window.db = null;
-  console.warn("⚠️ Firebase deshabilitado: Usando credenciales de prueba. El sistema opera en modo LocalStorage Fallback.");
-}
+// Exportar funciones útiles
+export { 
+  db, 
+  collection, 
+  addDoc, 
+  getDocs, 
+  query, 
+  where, 
+  onSnapshot, 
+  doc, 
+  updateDoc, 
+  deleteDoc 
+};

@@ -1,10 +1,23 @@
 /* ============================================================
    PÁDEL CLUB — script.js
-   Animaciones, navbar, partículas, booking → WhatsApp
+   Animaciones, navbar, partículas, booking → WhatsApp + Firebase
    ============================================================ */
+
+import { db, collection, addDoc, getDocs, query, where, onSnapshot } from './firebase-init.js';
 
 // ─── Número de WhatsApp del complejo ─────────────────────────
 const WA_NUMBER = '543834340335'; // ← Reemplazá con el número real
+
+// Helper para nombres de cancha bonitos
+const canchaLabel = (id) => {
+  const map = {
+    'cancha1': 'Cancha Cubierta 1',
+    'cancha2': 'Cancha Cubierta 2',
+    'cancha3': 'Cancha Panorámica',
+    'premium': 'Cancha Premium'
+  };
+  return map[id] || id;
+};
 
 // ─── Precios por cancha ───────────────────────────────────────
 const PRECIOS = {
@@ -108,19 +121,27 @@ document.querySelectorAll('.reveal, .reveal-left, .reveal-right').forEach(el => 
   }
 })();
 
-// ─── 6b. HORARIOS OCUPADOS ───────────────────────────────────────────────────
+// ─── 6b. HORARIOS OCUPADOS (FIREBASE) ───────────────────────────────────────
 // Duración en horas de cada opción
 const DURACION_HORAS = { '1 hora': 1, '1 hora y media': 1.5, '2 horas': 2 };
 
+let turnosCache = []; // Caché local sincronizada con Firebase
+
+// Suscripción en tiempo real a Firestore
+onSnapshot(collection(db, "turnos"), (snapshot) => {
+  turnosCache = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+  actualizarHorariosDisponibles();
+});
+
 function getOcupados(fecha, canchaSel) {
-  let turnos = [];
-  try { turnos = JSON.parse(localStorage.getItem('padelclub_turnos') || '[]'); } catch {}
-  
-  turnos = turnos.filter(t => t.fecha === fecha && t.cancha === canchaSel);
+  // Validar que turnosCache sea un array
+  if (!Array.isArray(turnosCache)) return new Set();
+
+  const turnosFiltrados = turnosCache.filter(t => t.fecha === fecha && t.cancha === canchaSel);
 
   // Construir un Set de slots de 1h bloqueados por cada turno
   const ocupados = new Set();
-  turnos.forEach(t => {
+  turnosFiltrados.forEach(t => {
     if (!t.hora || !t.hora.includes(':')) return;
     const horaInicio = parseInt(t.hora.split(':')[0], 10);
     const duracion = DURACION_HORAS[t.duracion] || 1;
@@ -130,9 +151,14 @@ function getOcupados(fecha, canchaSel) {
 }
 
 function actualizarHorariosDisponibles() {
-  const fecha    = document.getElementById('fecha').value;
-  const cancha   = document.getElementById('cancha').value;
+  const fechaInput = document.getElementById('fecha');
+  const canchaInput = document.getElementById('cancha');
+  if (!fechaInput || !canchaInput) return;
+
+  const fecha = fechaInput.value;
+  const cancha = canchaInput.value;
   const horaSelect = document.getElementById('hora');
+  if (!horaSelect) return;
 
   // Resetear options
   Array.from(horaSelect.options).forEach(opt => {
@@ -160,13 +186,9 @@ function actualizarHorariosDisponibles() {
   });
 }
 
-// ─── 6c. SINCRONIZACION EN TIEMPO REAL (PESTAÑAS/ADMIN) ────────────────────
-window.addEventListener('storage', (e) => {
-  if (e.key === 'padelclub_turnos') {
-    // Si cambia la base de datos local en otra pestaña, reactualizamos el select de horarios
-    actualizarHorariosDisponibles();
-  }
-});
+// ─── 6c. SINCRONIZACION ─────────────────────────────────────────────────────
+// Ya manejada por onSnapshot arriba.
+// window.addEventListener('storage', ...) removido ya que usamos Firebase.
 
 // Disparar cuando cambie fecha o cancha
 document.getElementById('fecha').addEventListener('change', actualizarHorariosDisponibles);
@@ -206,9 +228,10 @@ duracionSelect.addEventListener('change', updatePrice);
 // ─── 8. FORM → WHATSAPP ──────────────────────────────────────────────────────
 const bookingForm = document.getElementById('bookingForm');
 const modalOverlay = document.getElementById('modalOverlay');
-bookingForm.addEventListener('submit', (e) => {
+bookingForm.addEventListener('submit', async (e) => {
   e.preventDefault();
-
+  
+  // 1. Obtener datos
   const nombre = document.getElementById('nombre').value.trim();
   const telefono = document.getElementById('telefono').value.trim();
   const cancha = document.getElementById('cancha').value;
@@ -217,104 +240,85 @@ bookingForm.addEventListener('submit', (e) => {
   const hora = document.getElementById('hora').value;
   const notas = document.getElementById('notas').value.trim();
 
-  // Validación
-  const faltantes = [];
-  if (!nombre) faltantes.push('nombre');
-  if (!telefono) faltantes.push('telefono');
-  if (!cancha) faltantes.push('cancha');
-  if (!duracion) faltantes.push('duracion');
-  if (!fecha) faltantes.push('fecha');
-  if (!hora) faltantes.push('hora');
-
-  ['nombre', 'telefono', 'cancha', 'duracion', 'fecha', 'hora'].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) {
-      el.style.borderColor = '';
-      el.classList.remove('shake-error');
-    }
-  });
-
-  if (faltantes.length) {
-    faltantes.forEach(id => {
-      const el = document.getElementById(id);
-      if (el) { 
-        el.style.borderColor = '#f87171'; 
-        el.classList.add('shake-error');
-        setTimeout(() => el.classList.remove('shake-error'), 400);
-      }
-    });
-    document.getElementById(faltantes[0])?.focus();
-    showToast('⚠️ Por favor completá todos los campos obligatorios.');
+  // 2. Validación básica
+  if (!nombre || !telefono || !cancha || !duracion || !fecha || !hora) {
+    showToast('⚠️ Por favor completa todos los campos del formulario.');
     return;
   }
 
-  // Verificar en vivo si no se lo ganaron de mano
-  const ocupados = getOcupados(fecha, cancha);
-  const hRequested = parseInt(hora.split(':')[0], 10);
-  if (ocupados.has(hRequested)) {
-    showToast('❌ Uyy! Este turno acaba de ser reservado. Por favor elegí otro horario.');
-    actualizarHorariosDisponibles();
-    return;
-  }
-
-  // Mostrar animación Loading en el botón
-  const submitBtn = bookingForm.querySelector('button[type="submit"]');
+  const submitBtn = document.getElementById('submitBooking');
   const oldText = submitBtn.innerHTML;
-  submitBtn.classList.add('loading');
-  submitBtn.innerHTML = '<span>Reservando tu vacante...</span>';
-
-  // Objeto de la reserva
-  const total = (PRECIOS[cancha] || 0) * (MULTIPLICADORES[duracion] || 1);
-  const seña = Math.ceil(total * 0.30);
   
-  const nuevoTurno = {
-    id: Date.now(),
-    nombre, telefono, cancha, duracion, fecha, hora, notas,
-    total: total,
-    sena: seña,
-    createdAt: new Date().toISOString()
-  };
+  try {
+    // 3. Mostrar estado de carga
+    submitBtn.classList.add('loading');
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<span>Procesando reserva...</span>';
 
-  // Guardar en LOCALSTORAGE (Al unificar todo bajo 1 app, sirve en admin.html)
-  let t = [];
-  try { t = JSON.parse(localStorage.getItem('padelclub_turnos') || '[]'); } catch {}
-  t.push(nuevoTurno);
-  localStorage.setItem('padelclub_turnos', JSON.stringify(t));
+    // 4. Preparar datos para Firestore
+    const total = (PRECIOS[cancha] || 0) * (MULTIPLICADORES[duracion] || 1);
+    const seña = Math.ceil(total * 0.30);
+    const nuevoTurno = {
+      nombre, telefono, cancha, duracion, fecha, hora, notas,
+      total, sena: seña, createdAt: new Date().toISOString(),
+      estado: 'pendiente'
+    };
 
-  // Formatear mensaje WA
-  const [y, m, d] = fecha.split('-');
-  const fechaFmt = `${d}/${m}/${y}`;
-  const lineas = [
-    `🎾 *RESERVA DE TURNO — PÁDEL CLUB*`,
-    ``,
-    `👤 *Nombre:*   ${nombre}`,
-    `📱 *Teléfono:* ${telefono}`,
-    ``,
-    `🏟️ *Cancha:*   ${cancha}`,
-    `⏱️ *Duración:* ${duracion}`,
-    `📅 *Fecha:*    ${fechaFmt}`,
-    `🕐 *Hora:*     ${hora} hs`,
-    ``,
-    `💰 *Total:* $${total.toLocaleString('es-AR')}`,
-    `💳 *Seña requerida (30%):* $${seña.toLocaleString('es-AR')}`,
-    notas ? `📝 *Comentarios:* ${notas}` : null,
-    ``,
-    `⚠️ *Para confirmar el turno, enviá el comprobante de pago de la seña.*`,
-    `_Por favor confirmá disponibilidad. ¡Gracias! 🎾_`,
-  ].filter(l => l !== null).join('\n');
+    // 5. Guardar en FIREBASE (Esto asegura que aparezca en admin.html)
+    console.log("Intentando guardar reserva:", nuevoTurno);
+    try {
+      const docRef = await addDoc(collection(db, "turnos"), nuevoTurno);
+      console.log("✅ Guardado exitoso con ID:", docRef.id);
+    } catch (dbError) {
+      console.error("❌ ERROR ESPECÍFICO DE FIREBASE:", dbError.code, dbError.message);
+      throw dbError; // Re-lanzamos para que llegue al catch principal
+    }
 
-  // Fin artificial de UX y Redireccion a Wa.me
-  setTimeout(() => {
-    window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(lineas)}`, '_blank');
+    // 6. Preparar y abrir WhatsApp
+    const [y, m, d] = fecha.split('-');
+    const fechaFmt = `${d}/${m}/${y}`;
+    const lineas = [
+      `*SOLICITUD DE TURNO — PÁDEL CLUB* 🎾`,
+      `----------------------------------------`,
+      `Estimados, solicito confirmar la siguiente reserva:`,
+      ``,
+      `👤 *Cliente:* ${nombre}`,
+      `📱 *Contacto:* ${telefono}`,
+      ``,
+      `🏟️ *Cancha:* ${canchaLabel(cancha)}`,
+      `📅 *Fecha:* ${fechaFmt}`,
+      `🕐 *Horario:* ${hora} hs (${duracion})`,
+      ``,
+      `💰 *Inversión Total:* $${total.toLocaleString('es-AR')}`,
+      `💳 *Seña (30%):* $${seña.toLocaleString('es-AR')}`,
+      `🏦 *Alias Mercado Pago:* san.mezza`,
+      ``,
+      notas ? `📝 *Notas adicionales:* ${notas}\n` : "",
+      `⚠️ *Importante:* El turno quedará confirmado una vez enviado el comprobante de la seña correspondiente.`,
+      ``,
+      `_Enviado desde el Sistema de Gestión de Pádel Club_`,
+    ].filter(l => l !== null).join('\n');
+
+    const waUrl = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(lineas)}`;
+    window.open(waUrl, '_blank');
+
+    // 7. Éxito visual y reset
     modalOverlay.classList.add('open');
     bookingForm.reset();
-    pricePreview.classList.remove('show');
-    
+    if (typeof updatePrice === 'function') updatePrice();
+    if (typeof actualizarHorariosDisponibles === 'function') actualizarHorariosDisponibles();
+
+  } catch (error) {
+    console.error("Error en el proceso de reserva:", error);
+    showToast('❌ Hubo un error al procesar tu reserva. Reintenta por favor.');
+  } finally {
     // Restaurar botón
     submitBtn.classList.remove('loading');
+    submitBtn.disabled = false;
     submitBtn.innerHTML = oldText;
-  }, 1000);
+  }
 });
+
 
 modalClose.addEventListener('click', () => modalOverlay.classList.remove('open'));
 modalOverlay.addEventListener('click', e => { if (e.target === modalOverlay) modalOverlay.classList.remove('open'); });
